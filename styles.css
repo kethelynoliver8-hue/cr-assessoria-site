@@ -32,7 +32,10 @@ nav,.phone { display:flex; align-items:center; gap:clamp(10px,1.8vw,30px); }
 .phone img { width:31px; height:31px; }
 .button { display:inline-flex; min-height:44px; align-items:center; justify-content:center; gap:.5em; border:0; border-radius:var(--raio); padding:.59em 1.1em; text-align:center; font-weight:800; line-height:1.2; }
 .primary { background:var(--cor-ambar); color:var(--cor-texto-escuro); font-weight:600; }
-.primary:hover { background:#ffba3b; }
+.primary:is(:hover,:focus-visible) { background:#ffba3b; }
+@media (prefers-reduced-motion:no-preference) {
+  html:root body .primary { transition:background-color .18s ease; }
+}
 .topbar .button { font-size:clamp(.85rem,1.33vw,1.4rem); min-height:50px; }
 
 /* Fotografia já escurecida, com cor de reserva enquanto carrega. */
@@ -2930,3 +2933,142 @@ html:root body #cobertura .regiao-controle {
   border-width:0 2px 2px 0;
 }
 .regiao-controle[aria-expanded="true"]::after { rotate:225deg; }
+
+/* Revisão CR Edital: acomodar textos maiores sem fixar a altura das seções. */
+html:root body .hero #titulo { text-wrap:balance; }
+html:root body #como-funciona .processo-heading .titulo__linha,
+html:root body #quanto-custa .valores-cabecalho .titulo__linha { white-space:normal; }
+.processo-sequencia {
+  margin:var(--gap-m) 0;
+  color:var(--cor-azul-marinho);
+  text-align:center;
+  text-wrap:balance;
+}
+.cobertura-nacional {
+  margin:12px 0 4px;
+  color:var(--cor-azul-marinho);
+  text-align:center;
+  font-weight:700;
+}
+html:root body #escritorios .escritorios-layout { grid-template-columns:minmax(0,1fr); }
+html:root body #escritorios .escritorios-retorno { max-width:none; }
+html:root body #quanto-custa .valores-fatores p { grid-column:2; }
+html:root body #quanto-custa .valores-faixa { padding-block:20px; }
+.valores-condicoes { flex:1; min-width:0; }
+.valores-condicoes h3 { color:inherit; margin:0 0 6px; }
+html:root body #quanto-custa .valores-condicoes p + p { margin-top:6px; }
+
+/* Para escritórios */
+html:root body main > #escritorios {
+  min-height:0;
+  padding-block:clamp(28px,3vw,48px);
+  background:#e5f1f8;
+  color:var(--cor-azul-marinho);
+}
+html:root body main > #escritorios > .escritorios-painel { min-height:0; }
+html:root body #escritorios .escritorios-etiqueta {
+  margin:0 0 8px;
+  color:#087e7b;
+  font-size:.78rem;
+  font-weight:700;
+  line-height:1.4;
+  letter-spacing:.095em;
+}
+html:root body #escritorios #escritorios-titulo {
+  margin:0;
+}
+#escritorios .escritorios-resumo {
+  margin:.65em 0 0;
+  font-size:var(--fs-corpo);
+  line-height:1.5;
+}
+.escritorios-colunas {
+  display:grid;
+  list-style:none;
+  padding:0;
+  margin:clamp(24px,3.1vw,62px) 0 clamp(24px,2.8vw,56px);
+}
+.escritorios-colunas > li {
+  display:grid;
+  grid-template-columns:clamp(42px,4.35vw,88px) minmax(0,1fr);
+  align-content:start;
+  gap:clamp(14px,1.45vw,30px);
+  padding-block:16px;
+}
+.escritorios-colunas img { width:100%; height:auto; }
+.escritorios-colunas strong {
+  display:block;
+  font-size:var(--fs-h3);
+  line-height:1.25;
+  font-weight:600;
+}
+.escritorios-colunas p,.escritorios-fechamento p {
+  margin:.42em 0 0;
+  font-size:var(--fs-apoio);
+  line-height:1.38;
+}
+.escritorios-fechamento {
+  display:flex;
+  align-items:flex-start;
+  flex-direction:column;
+  gap:16px;
+  border-top:1px solid #a4becf;
+  padding-top:clamp(14px,1.4vw,28px);
+}
+.escritorios-fechamento p { margin:0; }
+html:root body #escritorios .escritorios-fechamento .button {
+  flex:none;
+  min-height:44px;
+  padding:.65em 1.35em;
+}
+@media (max-width:879px) {
+  .escritorios-colunas > li + li { border-top:1px solid #a4becf; }
+}
+@media (min-width:880px) {
+  .escritorios-colunas { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .escritorios-colunas > li { padding:0 clamp(15px,2.15vw,44px); }
+  .escritorios-colunas > li:first-child { padding-left:0; }
+  .escritorios-colunas > li:last-child { padding-right:0; }
+  .escritorios-colunas > li + li { border-left:1px solid #a4becf; }
+  .escritorios-fechamento { flex-direction:row; align-items:center; justify-content:space-between; }
+}
+
+/* O novo texto do FAQ e as instruções do formulário devem quebrar naturalmente. */
+html:root body #faq .faq__whatsapp {
+  white-space:normal;
+  padding-block:8px;
+}
+#faq .faq__whatsapp img { flex:none; }
+#formulario-final .chamada-instrucao {
+  padding:12px;
+  border:1px solid var(--linha-editorial);
+  border-radius:var(--raio);
+  background:var(--cor-cinza-claro);
+}
+#formulario-final .chamada-instrucao p {
+  margin:4px 0 0;
+  text-align:left;
+}
+
+@media (min-width:1024px) {
+  html:root body #faq > .faq__layout {
+    --faq-base:calc(var(--space-cartao) + 1px);
+    min-height:0;
+    align-items:stretch;
+  }
+  html:root body #faq .faq__lateral { justify-content:space-between; }
+  html:root body #faq .faq__ajuda { padding-block-end:var(--space-cartao); }
+  html:root body #faq .faq__lista {
+    align-content:stretch;
+    padding-block-end:var(--faq-base);
+  }
+  html:root body #faq .faq__item {
+    display:grid;
+    align-content:center;
+  }
+}
+
+html:root body #rodape .rodape-aviso {
+  justify-content:center;
+  text-align:center;
+}

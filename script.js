@@ -117,6 +117,7 @@ function initFormulario(form) {
   const outro = confirmation.querySelector(".form-outro");
   const confirmationText = confirmation.querySelector("p");
   let lockedUntil = 0;
+  let isOffice = false;
   submit.disabled = false;
   for (const [name, value] of Object.entries(campaign)) {
     const input = document.createElement("input");
@@ -128,21 +129,26 @@ function initFormulario(form) {
   continuar.addEventListener("click", () => track("whatsapp_click", { origem: "pos_envio" }));
 
   function syncOfficeFields() {
-    const isOffice = tipo.value === "escritorio";
     tipoAjuda.hidden = !isOffice;
     observacoes.closest(".field").hidden = !isOffice;
     observacoes.disabled = !isOffice;
   }
 
-  function applyParams() {
-    const requestedType = params.get("tipo");
-    if (Array.from(tipo.options).some((option) => option.value === requestedType)) tipo.value = requestedType;
-    cidade.value = (params.get("cidade") || "").slice(0, cidade.maxLength);
+  function selectQuoteType(requestedType) {
+    isOffice = requestedType === "escritorio";
+    const option = isOffice ? "outro" : requestedType;
+    // Os cartões genéricos de usucapião e leilão deixam a modalidade para o visitante.
+    if (["usucapiao", "leilao"].includes(option)) tipo.selectedIndex = -1;
+    else if ([...tipo.options].some(item => item.value === option)) tipo.value = option;
     syncOfficeFields();
   }
 
+  function applyParams() {
+    selectQuoteType(params.get("tipo"));
+    cidade.value = (params.get("cidade") || "").slice(0, cidade.maxLength);
+  }
+
   applyParams();
-  tipo.addEventListener("change", syncOfficeFields);
 
   // Preserve the cursor when editing digits in the middle of the number.
   whatsapp.addEventListener("input", () => {
@@ -193,6 +199,7 @@ function initFormulario(form) {
     const submittedType = tipo.value;
     const comarca = cidade.value.trim();
     const nomePedido = nome.value.trim();
+    const observacoesPedido = observacoes.disabled ? "" : observacoes.value.trim();
     lockedUntil = Date.now() + 10000;
     submit.disabled = true;
     form.setAttribute("aria-busy", "true");
@@ -230,13 +237,15 @@ function initFormulario(form) {
       }
     }
 
-    const anexoWhatsApp = "Se tiver um despacho ou minuta, anexe o documento aqui no WhatsApp antes de enviar.";
+    const anexoWhatsApp = "Anexe o Edital aqui no WhatsApp antes de enviar a mensagem.";
     const message = [
       mailSent ? "Olá! Acabei de enviar um pedido de orçamento pelo site." : "Olá! Preenchi um pedido de orçamento pelo site.",
       "*Nome:* " + nomePedido,
       "*WhatsApp:* " + whatsapp.value,
       "*Tipo de edital:* " + typeLabel,
       "*Comarca/cidade:* " + comarca,
+      ...(isOffice ? ["*Atendimento:* Escritório com volume"] : []),
+      ...(observacoesPedido ? ["*Observações:* " + observacoesPedido] : []),
       "",
       anexoWhatsApp,
     ].join("\n");
@@ -249,7 +258,7 @@ function initFormulario(form) {
     confirmationText.textContent = mailSent
       ? "Pedido enviado. Respondemos em dias úteis, em horário comercial."
       : (mailFailed ? CONFIG.mensagemErro : "Seu pedido está pronto. Continue no WhatsApp para enviá-lo.") +
-        " Se tiver um despacho ou minuta, anexe o documento na conversa antes de enviar.";
+        " Anexe o Edital na conversa antes de enviar a mensagem.";
     confirmation.hidden = false;
     form.hidden = true;
     form.removeAttribute("aria-busy");
@@ -273,9 +282,8 @@ function initFormulario(form) {
   return {
     open({ type, city, focusName = false } = {}) {
       if (type) {
-        tipo.value = type;
+        selectQuoteType(type);
         fieldError(tipo, "");
-        syncOfficeFields();
       }
       if (city) {
         cidade.value = city;
@@ -503,7 +511,7 @@ if (bannerQuote) {
   window.addEventListener("hashchange", openFaqFromHash);
 
   const faqWhatsApp = document.querySelector(".faq__whatsapp");
-  faqWhatsApp.href = whatsappUrl("Olá, tenho uma dúvida sobre publicação de edital em jornal no Paraná.");
+  faqWhatsApp.href = whatsappUrl("Olá, tenho uma dúvida sobre publicação de edital em jornais em todo o Brasil.");
   faqWhatsApp.addEventListener("click", () => track("whatsapp_click", { origem: "faq" }));
 }
 
